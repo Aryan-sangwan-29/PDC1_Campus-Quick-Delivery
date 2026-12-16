@@ -17,7 +17,7 @@ if (dbUrl) {
   pool = new Pool({
     connectionString: dbUrl,
     ssl: isLocal ? false : { rejectUnauthorized: false },
-    max: 2,
+    max: 3,
     keepAlive: true,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 4000
@@ -46,7 +46,7 @@ app.get("/index.html", function (req, res) {
   res.sendFile(path.join(ROOT_DIR, "index.html"));
 });
 
-// Warm-up endpoint taaki login click se pehle DB ready rahe
+// Warm-up endpoint: पेज खुलते ही सर्वर और DB को तैयार रखने के लिए
 app.get("/api/ping", async function (req, res) {
   if (!pool) return res.status(500).json({ ok: false });
   try {
@@ -74,39 +74,68 @@ function formatRequest(row) {
   };
 }
 
+// Fast Single-Query Signup
 app.post("/api/signup", async function (req, res) {
   if (!checkDb(res)) return;
   try {
-    let { name, phone, email, password } = req.body;
+    let name = (req.body.name || "").trim();
+    let phone = (req.body.phone || "").trim();
+    let email = (req.body.email || "").trim().toLowerCase();
+    let password = (req.body.password || "").trim();
+
     if (!name || !phone || !email || !password) {
       return res.status(400).json({ ok: false, message: "All fields are required." });
     }
-    let check = await pool.query("SELECT id FROM users WHERE email = $1", [email]);
-    if (check.rows.length > 0) {
+
+    let [insertRes, reqRes] = await Promise.all([
+      pool.query(
+        `INSERT INTO users (name, phone, email, password)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (email) DO NOTHING
+         RETURNING name, phone, email`,
+        [name, phone, email, password]
+      ),
+      pool.query("SELECT * FROM requests ORDER BY id DESC")
+    ]);
+
+    if (insertRes.rows.length === 0) {
       return res.status(400).json({ ok: false, message: "This email is already registered. Please login!" });
     }
-    await pool.query(
-      "INSERT INTO users (name, phone, email, password) VALUES ($1, $2, $3, $4)",
-      [name, phone, email, password]
-    );
-    res.json({ ok: true, user: { name, phone, email } });
+
+    res.json({
+      ok: true,
+      user: insertRes.rows[0],
+      requests: reqRes.rows.map(formatRequest)
+    });
   } catch (err) {
     res.status(500).json({ ok: false, message: "Database error: " + err.message });
   }
 });
 
+// Fast Parallel Login
 app.post("/api/login", async function (req, res) {
   if (!checkDb(res)) return;
   try {
-    let { email, password } = req.body;
-    let result = await pool.query(
-      "SELECT name, phone, email FROM users WHERE email = $1 AND password = $2",
-      [email, password]
-    );
-    if (result.rows.length === 0) {
+    let email = (req.body.email || "").trim().toLowerCase();
+    let password = (req.body.password || "").trim();
+
+    let [userRes, reqRes] = await Promise.all([
+      pool.query(
+        "SELECT name, phone, email FROM users WHERE LOWER(email) = $1 AND password = $2",
+        [email, password]
+      ),
+      pool.query("SELECT * FROM requests ORDER BY id DESC")
+    ]);
+
+    if (userRes.rows.length === 0) {
       return res.status(401).json({ ok: false, message: "Invalid Email or Password!" });
     }
-    res.json({ ok: true, user: result.rows[0] });
+
+    res.json({
+      ok: true,
+      user: userRes.rows[0],
+      requests: reqRes.rows.map(formatRequest)
+    });
   } catch (err) {
     res.status(500).json({ ok: false, message: "Database error: " + err.message });
   }
