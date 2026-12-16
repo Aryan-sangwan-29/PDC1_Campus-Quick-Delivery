@@ -1,3 +1,26 @@
+async function deleteFromProfile(reqId, btn) {
+  if (!confirm("Delete this request?")) return;
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = "Deleting...";
+  }
+
+  let data = await apiDeleteRequest(reqId);
+  if (data.ok) {
+    let user = getCurrentUser();
+    if (user) {
+      renderProfileData(user, getPersonalHistory(user.email));
+    }
+  } else {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = "Delete";
+    }
+    alert(data.message || "Could not delete request.");
+  }
+}
+
 function renderProfileData(user, requests) {
   let userEmail = (user.email || "").trim().toLowerCase();
   let postedCount = 0;
@@ -24,6 +47,9 @@ function renderProfileData(user, requests) {
       if (r.runnerName && r.runnerName !== "") {
         postedHtml += "<p class='muted'>Accepted by: " + r.runnerName + " (" + r.runnerPhone + ")</p>";
       }
+      postedHtml += "<div class='cardfoot'>";
+      postedHtml += "<button class='outbtn' onclick='deleteFromProfile(" + r.id + ", this)'>Delete</button>";
+      postedHtml += "</div>";
       postedHtml += "</div>";
     }
 
@@ -60,13 +86,13 @@ async function loadProfile() {
   document.getElementById("profPhone").innerText = user.phone;
   document.getElementById("avatarLetter").innerText = user.name.charAt(0).toUpperCase();
 
-  let cached = getCachedRequests();
-  if (cached) {
-    renderProfileData(user, cached);
+  let initialHistory = getPersonalHistory(user.email);
+  if (initialHistory.length > 0) {
+    renderProfileData(user, initialHistory);
   }
 
-  let freshRequests = await fetchRequests();
-  renderProfileData(user, freshRequests);
+  await fetchRequests();
+  renderProfileData(user, getPersonalHistory(user.email));
 }
 
 loadProfile();

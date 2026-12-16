@@ -75,6 +75,27 @@ async function createNewRequest() {
   }
 }
 
+async function deleteRaisedRequest(reqId, btn) {
+  if (!confirm("Delete this request permanently?")) return;
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = "Deleting...";
+  }
+
+  let data = await apiDeleteRequest(reqId);
+  if (data.ok) {
+    renderMyPostedRequests();
+    renderAllRequests();
+  } else {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = "Delete";
+    }
+    alert(data.message || "Could not delete request.");
+  }
+}
+
 function drawMyPostedCards(box, user, requests) {
   let userEmail = (user.email || "").trim().toLowerCase();
   let html = "";
@@ -99,6 +120,9 @@ function drawMyPostedCards(box, user, requests) {
         html += "<p><b>Accepted By:</b> " + r.runnerName + " (" + r.runnerPhone + ")</p>";
       }
 
+      html += "<div class='cardfoot'>";
+      html += "<button class='outbtn' onclick='deleteRaisedRequest(" + r.id + ", this)'>Delete Request</button>";
+      html += "</div>";
       html += "</div>";
     }
   }
@@ -115,11 +139,9 @@ async function renderMyPostedRequests() {
   let user = getCurrentUser();
   if (!user) return;
 
-  if (typeof getCachedRequests === "function") {
-    let cached = getCachedRequests();
-    if (cached) {
-      drawMyPostedCards(box, user, cached);
-    }
+  let cached = getCachedRequests();
+  if (cached) {
+    drawMyPostedCards(box, user, cached);
   }
 
   let requests = await fetchRequests();
@@ -133,6 +155,8 @@ function initTakeRequestPage() {
 }
 
 function drawOpenCards(grid, requests) {
+  let user = getCurrentUser();
+  let userEmail = user && user.email ? user.email.trim().toLowerCase() : "";
   let filterEl = document.getElementById("locationFilter");
   let searchEl = document.getElementById("searchInput");
   let filter = filterEl ? filterEl.value : "ALL";
@@ -154,6 +178,8 @@ function drawOpenCards(grid, requests) {
     }
 
     shown++;
+    let isOwn = (r.requesterEmail || "").trim().toLowerCase() === userEmail;
+
     html += "<div class='reqcard'>";
     html += "<div class='cardtop'><span class='badge'>Open</span><span class='muted'>" + r.pickup + " &rarr; " + r.drop + "</span></div>";
     html += "<h4>" + r.item + "</h4>";
@@ -164,8 +190,13 @@ function drawOpenCards(grid, requests) {
     }
 
     html += "<div class='cardfoot'>";
-    html += "<a href='tel:" + r.requesterPhone + "' class='calllink'>Call Student</a>";
-    html += "<button class='greenbtn' onclick='openAcceptModal(" + r.id + ")'>Accept Request</button>";
+    if (isOwn) {
+      html += "<span class='muted'>Your Request</span>";
+      html += "<button class='outbtn' onclick='deleteRaisedRequest(" + r.id + ", this)'>Delete</button>";
+    } else {
+      html += "<a href='tel:" + r.requesterPhone + "' class='calllink'>Call Student</a>";
+      html += "<button class='greenbtn' onclick='openAcceptModal(" + r.id + ")'>Accept Request</button>";
+    }
     html += "</div>";
     html += "</div>";
   }
@@ -179,11 +210,9 @@ async function renderAllRequests() {
   let grid = document.getElementById("openCardsGrid");
   if (!grid) return;
 
-  if (typeof getCachedRequests === "function") {
-    let cached = getCachedRequests();
-    if (cached) {
-      drawOpenCards(grid, cached);
-    }
+  let cached = getCachedRequests();
+  if (cached) {
+    drawOpenCards(grid, cached);
   }
 
   let requests = await fetchRequests();
@@ -194,7 +223,7 @@ async function openAcceptModal(reqId) {
   let user = getCurrentUser();
   if (!user) return;
 
-  let requests = typeof getCachedRequests === "function" ? getCachedRequests() : null;
+  let requests = getCachedRequests();
   if (!requests || requests.length === 0) {
     requests = await fetchRequests();
   }
