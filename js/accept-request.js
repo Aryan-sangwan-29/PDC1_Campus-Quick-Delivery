@@ -1,69 +1,90 @@
-async function renderAcceptedPage() {
-  let user = getCurrentUser();
-  if (!user) return;
-
-  let requests = await fetchRequests();
+function drawAcceptedCards(user, requests) {
   let myAcceptedBox = document.getElementById("myAcceptedList");
   let myReqBox = document.getElementById("myRequestsAcceptedList");
+  if (!myAcceptedBox || !myReqBox) return;
 
-  myAcceptedBox.innerHTML = "";
-  myReqBox.innerHTML = "";
-
+  let userEmail = (user.email || "").trim().toLowerCase();
+  let takenHtml = "";
+  let postedAcceptedHtml = "";
   let takenCount = 0;
   let postedAcceptedCount = 0;
 
   for (let i = 0; i < requests.length; i++) {
     let r = requests[i];
+    let runEmail = (r.runnerEmail || "").trim().toLowerCase();
+    let reqEmail = (r.requesterEmail || "").trim().toLowerCase();
 
     // Requests taken by logged-in user
-    if (r.runnerEmail == user.email) {
+    if (runEmail === userEmail) {
       takenCount++;
-      let badge = r.status == "Delivered" ? "badge badgegreen" : "badge badgeblue";
+      let badge = r.status === "Delivered" ? "badge badgegreen" : "badge badgeblue";
 
-      let html = "<div class='reqcard'>";
-      html += "<div class='cardtop'><h4>" + r.item + "</h4><span class='" + badge + "'>" + r.status + "</span></div>";
-      html += "<p><b>Route:</b> " + r.pickup + " &rarr; " + r.drop + "</p>";
-      html += "<p><b>Student:</b> " + r.requesterName + " (" + r.requesterPhone + ")</p>";
-      html += "<div class='cardfoot'>";
-      html += "<a href='tel:" + r.requesterPhone + "' class='calllink'>Call Student</a>";
+      takenHtml += "<div class='reqcard'>";
+      takenHtml += "<div class='cardtop'><h4>" + r.item + "</h4><span class='" + badge + "'>" + r.status + "</span></div>";
+      takenHtml += "<p><b>Route:</b> " + r.pickup + " &rarr; " + r.drop + "</p>";
+      takenHtml += "<p><b>Student:</b> " + r.requesterName + " (" + r.requesterPhone + ")</p>";
+      takenHtml += "<div class='cardfoot'>";
+      takenHtml += "<a href='tel:" + r.requesterPhone + "' class='calllink'>Call Student</a>";
 
-      if (r.status == "Accepted") {
-        html += "<button class='greenbtn' onclick='markDelivered(" + r.id + ")'>Mark Delivered</button>";
+      if (r.status === "Accepted") {
+        takenHtml += "<button class='greenbtn' onclick='markDelivered(" + r.id + ", this)'>Mark Delivered</button>";
       }
 
-      html += "</div></div>";
-      myAcceptedBox.innerHTML += html;
+      takenHtml += "</div></div>";
     }
 
     // Requests posted by logged-in user that got accepted
-    if (r.requesterEmail == user.email && r.status != "Open") {
+    if (reqEmail === userEmail && r.status !== "Open") {
       postedAcceptedCount++;
-      let badge = r.status == "Delivered" ? "badge badgegreen" : "badge badgeblue";
+      let badge2 = r.status === "Delivered" ? "badge badgegreen" : "badge badgeblue";
 
-      let html2 = "<div class='reqcard'>";
-      html2 += "<div class='cardtop'><h4>" + r.item + "</h4><span class='" + badge + "'>" + r.status + "</span></div>";
-      html2 += "<p><b>Route:</b> " + r.pickup + " &rarr; " + r.drop + "</p>";
-      html2 += "<p><b>Runner:</b> " + r.runnerName + " (" + r.runnerPhone + ")</p>";
-      html2 += "<div class='cardfoot'>";
-      html2 += "<a href='tel:" + r.runnerPhone + "' class='calllink'>Call Runner</a>";
-      html2 += "</div></div>";
-      myReqBox.innerHTML += html2;
+      postedAcceptedHtml += "<div class='reqcard'>";
+      postedAcceptedHtml += "<div class='cardtop'><h4>" + r.item + "</h4><span class='" + badge2 + "'>" + r.status + "</span></div>";
+      postedAcceptedHtml += "<p><b>Route:</b> " + r.pickup + " &rarr; " + r.drop + "</p>";
+      postedAcceptedHtml += "<p><b>Runner:</b> " + r.runnerName + " (" + r.runnerPhone + ")</p>";
+      postedAcceptedHtml += "<div class='cardfoot'>";
+      postedAcceptedHtml += "<a href='tel:" + r.runnerPhone + "' class='calllink'>Call Runner</a>";
+      postedAcceptedHtml += "</div></div>";
     }
   }
 
-  if (takenCount == 0) {
-    myAcceptedBox.innerHTML = "<p class='muted'>You have not accepted any requests yet.</p>";
-  }
-  if (postedAcceptedCount == 0) {
-    myReqBox.innerHTML = "<p class='muted'>None of your posted requests have been accepted yet.</p>";
-  }
+  myAcceptedBox.innerHTML = takenCount === 0
+    ? "<p class='muted'>You have not accepted any requests yet.</p>"
+    : takenHtml;
+
+  myReqBox.innerHTML = postedAcceptedCount === 0
+    ? "<p class='muted'>None of your posted requests have been accepted yet.</p>"
+    : postedAcceptedHtml;
 }
 
-async function markDelivered(reqId) {
+async function renderAcceptedPage() {
+  let user = getCurrentUser();
+  if (!user) return;
+
+  if (typeof getCachedRequests === "function") {
+    let cached = getCachedRequests();
+    if (cached) {
+      drawAcceptedCards(user, cached);
+    }
+  }
+
+  let requests = await fetchRequests();
+  drawAcceptedCards(user, requests);
+}
+
+async function markDelivered(reqId, btn) {
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = "Updating...";
+  }
+
   let data = await apiDeliverRequest(reqId);
   if (data.ok) {
-    alert("Delivery marked as completed!");
     renderAcceptedPage();
+    alert("Delivery marked as completed!");
+  } else if (btn) {
+    btn.disabled = false;
+    btn.innerText = "Mark Delivered";
   }
 }
 

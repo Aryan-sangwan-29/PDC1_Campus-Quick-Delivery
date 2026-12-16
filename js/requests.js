@@ -43,6 +43,13 @@ async function createNewRequest() {
     return;
   }
 
+  let btn = document.querySelector(".formpanel button, button[onclick*='createNewRequest']");
+  let oldText = btn ? btn.innerText : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = "Posting...";
+  }
+
   let data = await apiCreateRequest({
     item: item,
     pickup: pickup,
@@ -53,12 +60,52 @@ async function createNewRequest() {
     requesterPhone: phone
   });
 
+  if (btn) {
+    btn.disabled = false;
+    btn.innerText = oldText;
+  }
+
   if (data.ok) {
     document.getElementById("reqItem").value = "";
     document.getElementById("reqNote").value = "";
-    alert("Request card posted! It is now live on the Take Request board.");
     renderMyPostedRequests();
+    alert("Request card posted! It is now live on the Take Request board.");
+  } else {
+    alert(data.message || "Could not post request.");
   }
+}
+
+function drawMyPostedCards(box, user, requests) {
+  let userEmail = (user.email || "").trim().toLowerCase();
+  let html = "";
+  let count = 0;
+
+  for (let i = 0; i < requests.length; i++) {
+    let r = requests[i];
+    let reqEmail = (r.requesterEmail || "").trim().toLowerCase();
+
+    if (reqEmail === userEmail) {
+      count++;
+      let badgeClass = "badge";
+      if (r.status === "Accepted") badgeClass = "badge badgeblue";
+      if (r.status === "Delivered") badgeClass = "badge badgegreen";
+
+      html += "<div class='reqcard'>";
+      html += "<div class='cardtop'><h4>" + r.item + "</h4><span class='" + badgeClass + "'>" + r.status + "</span></div>";
+      html += "<p>" + r.pickup + " &rarr; " + r.drop + "</p>";
+      html += "<p class='muted'>Phone: " + r.requesterPhone + "</p>";
+
+      if (r.runnerName && r.runnerName !== "") {
+        html += "<p><b>Accepted By:</b> " + r.runnerName + " (" + r.runnerPhone + ")</p>";
+      }
+
+      html += "</div>";
+    }
+  }
+
+  box.innerHTML = count === 0
+    ? "<p class='muted'>You have not posted any requests yet.</p>"
+    : html;
 }
 
 async function renderMyPostedRequests() {
@@ -66,31 +113,17 @@ async function renderMyPostedRequests() {
   if (!box) return;
 
   let user = getCurrentUser();
-  let requests = await fetchRequests();
-  box.innerHTML = "";
-  let count = 0;
+  if (!user) return;
 
-  for (let i = 0; i < requests.length; i++) {
-    let r = requests[i];
-    if (r.requesterEmail == user.email) {
-      count++;
-      let html = "<div class='reqcard'>";
-      html += "<div class='cardtop'><h4>" + r.item + "</h4><span class='badge'>" + r.status + "</span></div>";
-      html += "<p>" + r.pickup + " &rarr; " + r.drop + "</p>";
-      html += "<p class='muted'>Phone: " + r.requesterPhone + "</p>";
-
-      if (r.runnerName != "") {
-        html += "<p><b>Accepted By:</b> " + r.runnerName + " (" + r.runnerPhone + ")</p>";
-      }
-
-      html += "</div>";
-      box.innerHTML += html;
+  if (typeof getCachedRequests === "function") {
+    let cached = getCachedRequests();
+    if (cached) {
+      drawMyPostedCards(box, user, cached);
     }
   }
 
-  if (count == 0) {
-    box.innerHTML = "<p class='muted'>You have not posted any requests yet.</p>";
-  }
+  let requests = await fetchRequests();
+  drawMyPostedCards(box, user, requests);
 }
 
 // Take Request Page
@@ -99,35 +132,34 @@ function initTakeRequestPage() {
   renderAllRequests();
 }
 
-async function renderAllRequests() {
-  let grid = document.getElementById("openCardsGrid");
-  if (!grid) return;
+function drawOpenCards(grid, requests) {
+  let filterEl = document.getElementById("locationFilter");
+  let searchEl = document.getElementById("searchInput");
+  let filter = filterEl ? filterEl.value : "ALL";
+  let search = searchEl ? searchEl.value.toLowerCase().trim() : "";
 
-  let filter = document.getElementById("locationFilter").value;
-  let search = document.getElementById("searchInput").value.toLowerCase().trim();
-  let requests = await fetchRequests();
-  grid.innerHTML = "";
+  let html = "";
   let shown = 0;
 
   for (let i = 0; i < requests.length; i++) {
     let r = requests[i];
-    if (r.status != "Open") continue;
+    if (r.status !== "Open") continue;
 
-    if (filter != "ALL" && r.pickup != filter && r.drop != filter) {
+    if (filter !== "ALL" && r.pickup !== filter && r.drop !== filter) {
       continue;
     }
 
-    if (search != "" && r.item.toLowerCase().indexOf(search) == -1) {
+    if (search !== "" && r.item.toLowerCase().indexOf(search) === -1) {
       continue;
     }
 
     shown++;
-    let html = "<div class='reqcard'>";
+    html += "<div class='reqcard'>";
     html += "<div class='cardtop'><span class='badge'>Open</span><span class='muted'>" + r.pickup + " &rarr; " + r.drop + "</span></div>";
     html += "<h4>" + r.item + "</h4>";
     html += "<p><b>By:</b> " + r.requesterName + " | <b>No:</b> " + r.requesterPhone + "</p>";
 
-    if (r.note != "") {
+    if (r.note && r.note !== "") {
       html += "<p class='muted'>Note: " + r.note + "</p>";
     }
 
@@ -136,18 +168,36 @@ async function renderAllRequests() {
     html += "<button class='greenbtn' onclick='openAcceptModal(" + r.id + ")'>Accept Request</button>";
     html += "</div>";
     html += "</div>";
-
-    grid.innerHTML += html;
   }
 
-  if (shown == 0) {
-    grid.innerHTML = "<div class='panel'><p>No matching open requests right now.</p></div>";
+  grid.innerHTML = shown === 0
+    ? "<div class='panel'><p>No matching open requests right now.</p></div>"
+    : html;
+}
+
+async function renderAllRequests() {
+  let grid = document.getElementById("openCardsGrid");
+  if (!grid) return;
+
+  if (typeof getCachedRequests === "function") {
+    let cached = getCachedRequests();
+    if (cached) {
+      drawOpenCards(grid, cached);
+    }
   }
+
+  let requests = await fetchRequests();
+  drawOpenCards(grid, requests);
 }
 
 async function openAcceptModal(reqId) {
   let user = getCurrentUser();
-  let requests = await fetchRequests();
+  if (!user) return;
+
+  let requests = typeof getCachedRequests === "function" ? getCachedRequests() : null;
+  if (!requests || requests.length === 0) {
+    requests = await fetchRequests();
+  }
 
   for (let i = 0; i < requests.length; i++) {
     if (requests[i].id == reqId) {
@@ -157,6 +207,7 @@ async function openAcceptModal(reqId) {
       document.getElementById("runnerNameInput").value = user.name;
       document.getElementById("runnerPhoneInput").value = user.phone;
       document.getElementById("acceptModal").style.display = "flex";
+      break;
     }
   }
 }
@@ -175,6 +226,13 @@ async function confirmAcceptRequest() {
     return;
   }
 
+  let btn = document.querySelector("#acceptModal .greenbtn, button[onclick*='confirmAcceptRequest']");
+  let oldText = btn ? btn.innerText : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = "Accepting...";
+  }
+
   let user = getCurrentUser();
   let data = await apiAcceptRequest({
     id: selectedRequestId,
@@ -182,6 +240,11 @@ async function confirmAcceptRequest() {
     runnerEmail: user.email,
     runnerPhone: rPhone
   });
+
+  if (btn) {
+    btn.disabled = false;
+    btn.innerText = oldText;
+  }
 
   closeAcceptModal();
 
@@ -191,8 +254,8 @@ async function confirmAcceptRequest() {
     return;
   }
 
-  alert("Request accepted! Track it on the Accepted tab.");
   renderAllRequests();
+  alert("Request accepted! Track it on the Accepted tab.");
 }
 
 if (document.getElementById("reqItem")) {
