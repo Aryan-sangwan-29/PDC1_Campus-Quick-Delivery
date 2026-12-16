@@ -65,7 +65,7 @@ function checkDb(res) {
   if (!pool) {
     res.status(500).json({
       ok: false,
-      message: "DATABASE_URL missing hai! backend/.env ya Vercel Environment Variables check karo."
+      message: "DATABASE_URL missing hai! Vercel Environment Variables check karo."
     });
     return false;
   }
@@ -74,7 +74,7 @@ function checkDb(res) {
 
 app.use(express.json());
 
-// Serve frontend static files locally
+// Static files for local run
 app.use("/css", express.static(path.join(ROOT_DIR, "css")));
 app.use("/js", express.static(path.join(ROOT_DIR, "js")));
 app.use("/pages", express.static(path.join(ROOT_DIR, "pages")));
@@ -105,79 +105,57 @@ function formatRequest(row) {
   };
 }
 
-// Student Signup API
 app.post("/api/signup", async function (req, res) {
   if (!checkDb(res)) return;
   try {
     await ensureTablesOnce();
-    let name = req.body.name;
-    let phone = req.body.phone;
-    let email = req.body.email;
-    let password = req.body.password;
-
+    let { name, phone, email, password } = req.body;
     if (!name || !phone || !email || !password) {
       return res.status(400).json({ ok: false, message: "All fields are required." });
     }
-
     let check = await pool.query("SELECT id FROM users WHERE email = $1", [email]);
     if (check.rows.length > 0) {
       return res.status(400).json({ ok: false, message: "This email is already registered. Please login!" });
     }
-
     await pool.query(
       "INSERT INTO users (name, phone, email, password) VALUES ($1, $2, $3, $4)",
       [name, phone, email, password]
     );
-
-    res.json({
-      ok: true,
-      user: { name: name, phone: phone, email: email }
-    });
+    res.json({ ok: true, user: { name, phone, email } });
   } catch (err) {
     res.status(500).json({ ok: false, message: "Database error: " + err.message });
   }
 });
 
-// Student Login API
 app.post("/api/login", async function (req, res) {
   if (!checkDb(res)) return;
   try {
     await ensureTablesOnce();
-    let email = req.body.email;
-    let password = req.body.password;
-
+    let { email, password } = req.body;
     let result = await pool.query(
       "SELECT name, phone, email FROM users WHERE email = $1 AND password = $2",
       [email, password]
     );
-
-    if (result.rows.length == 0) {
+    if (result.rows.length === 0) {
       return res.status(401).json({ ok: false, message: "Invalid Email or Password!" });
     }
-
     res.json({ ok: true, user: result.rows[0] });
   } catch (err) {
     res.status(500).json({ ok: false, message: "Database error: " + err.message });
   }
 });
 
-// Get All Requests API
 app.get("/api/requests", async function (req, res) {
   if (!pool) return res.status(500).json([]);
   try {
     await ensureTablesOnce();
     let result = await pool.query("SELECT * FROM requests ORDER BY id DESC");
-    let list = [];
-    for (let i = 0; i < result.rows.length; i++) {
-      list.push(formatRequest(result.rows[i]));
-    }
-    res.json(list);
+    res.json(result.rows.map(formatRequest));
   } catch (err) {
-    res.status(500).json([]);
+    res.status(500).json({ ok: false, message: err.message });
   }
 });
 
-// Create New Request API
 app.post("/api/requests", async function (req, res) {
   if (!checkDb(res)) return;
   try {
@@ -199,14 +177,12 @@ app.post("/api/requests", async function (req, res) {
         req.body.requesterPhone
       ]
     );
-
     res.json({ ok: true, request: formatRequest(result.rows[0]) });
   } catch (err) {
     res.status(500).json({ ok: false, message: "Database error: " + err.message });
   }
 });
 
-// Accept Request API
 app.post("/api/requests/accept", async function (req, res) {
   if (!checkDb(res)) return;
   try {
@@ -218,18 +194,15 @@ app.post("/api/requests/accept", async function (req, res) {
        RETURNING id`,
       [req.body.runnerName, req.body.runnerEmail, req.body.runnerPhone, req.body.id]
     );
-
-    if (result.rows.length == 0) {
+    if (result.rows.length === 0) {
       return res.status(400).json({ ok: false, message: "This request was already accepted by another student!" });
     }
-
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ ok: false, message: "Database error: " + err.message });
   }
 });
 
-// Mark Delivered API
 app.post("/api/requests/deliver", async function (req, res) {
   if (!checkDb(res)) return;
   try {
@@ -243,7 +216,7 @@ app.post("/api/requests/deliver", async function (req, res) {
 
 if (require.main === module) {
   app.listen(PORT, function () {
-    console.log("Server running fast at http://localhost:" + PORT);
+    console.log("Server running at http://localhost:" + PORT);
   });
 }
 
