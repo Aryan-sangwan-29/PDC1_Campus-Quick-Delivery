@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Quick Delivery - Login</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">Campus Quick Delivery</div>
+    <div class="subbrand">Student Delivery Portal</div>
+  </div>
+
+  <div class="mainbody">
+    <div class="loginwrap anim1">
+
+      <div class="loginheader">
+        <span class="goldpill">CAMPUS PEER NETWORK</span>
+        <h1>Student Delivery Login</h1>
+        <p>Sign in to post a campus request or help deliver one.</p>
+      </div>
+
+      <div class="authcard">
+        <div class="tabrow">
+          <button id="loginTab" class="tabbtn active" onclick="switchAuth('login')">Login</button>
+          <button id="signupTab" class="tabbtn" onclick="switchAuth('signup')">Signup</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="name@college.edu">
+
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="Enter password">
+
+          <button class="mainbtn full" onclick="loginUser()">Login Now</button>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signupForm" style="display: none;">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Enter your full name">
+
+          <label>Phone Number</label>
+          <input type="text" id="regPhone" placeholder="10-digit mobile number">
+
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="name@college.edu">
+
+          <label>Password</label>
+          <input type="password" id="regPass" placeholder="Create password">
+
+          <button class="mainbtn full" onclick="signupUser()">Create Account</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footerwrap">
+      <span>Campus Quick Delivery &copy; 2026</span>
+      <span>Peer-to-Peer Campus Helper Portal</span>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

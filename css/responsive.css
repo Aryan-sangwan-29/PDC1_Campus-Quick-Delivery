@@ -1,0 +1,75 @@
+@media (max-width: 780px) {
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .navlinks {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .navlinks a {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  .pagewrap {
+    margin: 18px auto;
+    padding: 0 12px;
+  }
+
+  .bigword, .accentword {
+    font-size: 30px;
+  }
+
+  .italicword {
+    font-size: 22px;
+  }
+
+  .btnrow {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btnrow a, .btnrow button {
+    width: 100%;
+    text-align: center;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .formsplit, .toolbar, .profilebar, .footerwrap, .statgrid {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .formsplit div, .searchgroup, .statcard {
+    width: 100%;
+  }
+
+  .searchgroup {
+    flex-direction: column;
+  }
+
+  .reqgrid, .stepgrid {
+    grid-template-columns: 1fr;
+  }
+
+  .cardfoot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .calllink, .greenbtn {
+    text-align: center;
+    margin-right: 0;
+  }
+}
