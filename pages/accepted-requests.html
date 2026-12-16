@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accepted Requests - Campus Quick Delivery</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">Campus Quick Delivery</div>
+    <div class="navlinks">
+      <a href="home.html">Home</a>
+      <a href="create-request.html">Post Request</a>
+      <a href="requests.html">Take Request</a>
+      <a href="accepted-requests.html" class="active">Accepted</a>
+      <a href="profile.html">Profile</a>
+      <button class="outbtn" onclick="logoutUser()">Logout</button>
+    </div>
+  </div>
+
+  <div class="mainbody">
+    <div class="pagewrap">
+
+      <!-- Div 1: Requests You Accepted (Full Width) -->
+      <div class="panel anim1">
+        <h2>Requests You Accepted</h2>
+        <p class="muted">Requests you have taken — mark them as delivered once handed over.</p>
+        <div id="myAcceptedList" class="reqgrid"></div>
+      </div>
+
+      <!-- Div 2: Your Requests Accepted by Others (Full Width Below) -->
+      <div class="panel anim2">
+        <h2>Your Requests Taken by Runners</h2>
+        <p class="muted">See who accepted your requests along with their contact number:</p>
+        <div id="myRequestsAcceptedList" class="reqgrid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footerwrap">
+      <span>Campus Quick Delivery &copy; 2026</span>
+      <span>Peer-to-Peer Campus Helper Portal</span>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/accept-request.js"></script>
+</body>
+</html>

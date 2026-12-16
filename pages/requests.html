@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Take Request - Campus Quick Delivery</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">Campus Quick Delivery</div>
+    <div class="navlinks">
+      <a href="home.html">Home</a>
+      <a href="create-request.html">Post Request</a>
+      <a href="requests.html" class="active">Take Request</a>
+      <a href="accepted-requests.html">Accepted</a>
+      <a href="profile.html">Profile</a>
+      <button class="outbtn" onclick="logoutUser()">Logout</button>
+    </div>
+  </div>
+
+  <div class="mainbody">
+    <div class="pagewrap">
+
+      <!-- Div 1: Filter Bar (Full Width) -->
+      <div class="panel anim1">
+        <div class="toolbar">
+          <div>
+            <h2>Open Campus Requests</h2>
+            <p class="muted">Call the student directly and click Accept to enter your name and phone number.</p>
+          </div>
+          <div class="searchgroup">
+            <input type="text" id="searchInput" onkeyup="renderAllRequests()" placeholder="Search item...">
+            <select id="locationFilter" onchange="renderAllRequests()">
+              <option value="ALL">All Locations</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Div 2: Request Cards (Full Width Stacked on Mobile) -->
+      <div id="openCardsGrid" class="reqgrid anim2"></div>
+
+    </div>
+  </div>
+
+  <!-- Accept Request Popup -->
+  <div id="acceptModal" class="modalwrap" style="display: none;">
+    <div class="modalcard">
+      <h3>Accept This Request</h3>
+      <p class="muted" id="modalItemText">Request details</p>
+
+      <label>Your Name</label>
+      <input type="text" id="runnerNameInput" placeholder="Enter your name">
+
+      <label>Your Phone Number</label>
+      <input type="text" id="runnerPhoneInput" placeholder="Enter your phone number">
+
+      <div class="btnrow">
+        <button class="greenbtn" onclick="confirmAcceptRequest()">Confirm & Accept</button>
+        <button class="graybtn" onclick="closeAcceptModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footerwrap">
+      <span>Campus Quick Delivery &copy; 2026</span>
+      <span>Peer-to-Peer Campus Helper Portal</span>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/requests.js"></script>
+</body>
+</html>

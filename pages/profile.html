@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Campus Quick Delivery</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">Campus Quick Delivery</div>
+    <div class="navlinks">
+      <a href="home.html">Home</a>
+      <a href="create-request.html">Post Request</a>
+      <a href="requests.html">Take Request</a>
+      <a href="accepted-requests.html">Accepted</a>
+      <a href="profile.html" class="active">Profile</a>
+      <button class="outbtn" onclick="logoutUser()">Logout</button>
+    </div>
+  </div>
+
+  <div class="mainbody">
+    <div class="pagewrap">
+
+      <!-- Div 1: Profile Header (Full Width) -->
+      <div class="panel profilebar anim1">
+        <div class="profileinfo">
+          <div class="avatar" id="avatarLetter">A</div>
+          <div>
+            <h2 id="profName">Student Name</h2>
+            <p id="profEmail">email@college.edu</p>
+            <p>Phone: <b id="profPhone">9876543210</b></p>
+          </div>
+        </div>
+        <div>
+          <button class="outbtn" onclick="logoutUser()">Logout Account</button>
+        </div>
+      </div>
+
+      <!-- Div 2: Activity Counts (Full Width) -->
+      <div class="statgrid anim2">
+        <div class="statcard">
+          <p>Requests Posted</p>
+          <h2 id="countPosted">0</h2>
+        </div>
+        <div class="statcard">
+          <p>Requests Taken</p>
+          <h2 id="countTaken">0</h2>
+        </div>
+        <div class="statcard">
+          <p>Delivered Complete</p>
+          <h2 id="countCompleted">0</h2>
+        </div>
+      </div>
+
+      <!-- Div 3: Posted History (Full Width) -->
+      <div class="panel anim3">
+        <h3>History: Requests Posted By You</h3>
+        <div id="profilePostedList" class="reqgrid"></div>
+      </div>
+
+      <!-- Div 4: Taken History (Full Width Below) -->
+      <div class="panel anim4">
+        <h3>History: Requests Taken By You</h3>
+        <div id="profileTakenList" class="reqgrid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footerwrap">
+      <span>Campus Quick Delivery &copy; 2026</span>
+      <span>Peer-to-Peer Campus Helper Portal</span>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/profile.js"></script>
+</body>
+</html>

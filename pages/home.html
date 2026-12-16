@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - Campus Quick Delivery</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">Campus Quick Delivery</div>
+    <div class="navlinks">
+      <a href="home.html" class="active">Home</a>
+      <a href="create-request.html">Post Request</a>
+      <a href="requests.html">Take Request</a>
+      <a href="accepted-requests.html">Accepted</a>
+      <a href="profile.html">Profile</a>
+      <button class="outbtn" onclick="logoutUser()">Logout</button>
+    </div>
+  </div>
+
+  <div class="mainbody">
+    <div class="pagewrap">
+
+      <!-- Open Typography Hero -->
+      <div class="openhero anim1">
+        <span class="herokicker">CAMPUS STUDENT NETWORK</span>
+        <h1 class="herotitle">
+          <span class="bigword">Quick Delivery,</span>
+          <span class="italicword">by students</span>
+          <span class="accentword">for students.</span>
+        </h1>
+        <p class="herosub">Need chai, snacks, or printouts from across campus? Post your location and number — someone heading your way will bring it over.</p>
+        <div class="btnrow">
+          <a href="create-request.html" class="mainbtn">+ Post a Request</a>
+          <a href="requests.html" class="tealbtn">Take a Request</a>
+        </div>
+      </div>
+
+      <!-- Div 1: Recent Requests (Full Width) -->
+      <div class="panel anim2">
+        <div class="panelhead">
+          <h3>Recent Campus Requests</h3>
+          <a href="requests.html" class="textlink">See all &rarr;</a>
+        </div>
+        <div id="homeFeed" class="reqgrid"></div>
+      </div>
+
+      <!-- Div 2: Quick Guide (Full Width) -->
+      <div class="panel anim3">
+        <h3>How It Works</h3>
+        <div class="stepgrid">
+          <div class="stepcard">
+            <span class="stepnum">01</span>
+            <b>Post Request</b>
+            <p>Enter the item name, your phone number, and pickup-drop locations.</p>
+          </div>
+          <div class="stepcard">
+            <span class="stepnum">02</span>
+            <b>Call & Accept</b>
+            <p>Browse cards on Take Request, call the student, and enter your name and number to accept.</p>
+          </div>
+          <div class="stepcard">
+            <span class="stepnum">03</span>
+            <b>Track in Profile</b>
+            <p>Check your Profile page anytime to see how many requests you posted and delivered.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Div 3: Campus Locations (Full Width) -->
+      <div class="panel anim4">
+        <h3>Active Campus Locations</h3>
+        <p class="muted">Pickup and drop available across all 11 campus spots:</p>
+        <div id="locationChips" class="chiplist"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footerwrap">
+      <span>Campus Quick Delivery &copy; 2026</span>
+      <span>Chai Adda &bull; Tuck Shop &bull; Library &bull; Residencies</span>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

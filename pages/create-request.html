@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post Request - Campus Quick Delivery</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">Campus Quick Delivery</div>
+    <div class="navlinks">
+      <a href="home.html">Home</a>
+      <a href="create-request.html" class="active">Post Request</a>
+      <a href="requests.html">Take Request</a>
+      <a href="accepted-requests.html">Accepted</a>
+      <a href="profile.html">Profile</a>
+      <button class="outbtn" onclick="logoutUser()">Logout</button>
+    </div>
+  </div>
+
+  <div class="mainbody">
+    <div class="pagewrap">
+
+      <!-- Div 1: Form (Full Width) -->
+      <div class="panel anim1">
+        <h2>Create a Delivery Request</h2>
+        <p class="muted">Once submitted, your request card will appear live on the Take Request board.</p>
+
+        <label>What do you need? (Item Name)</label>
+        <input type="text" id="reqItem" placeholder="e.g. 2 Cold Coffee, Maggi, Lab Printout">
+
+        <div class="formsplit">
+          <div>
+            <label>Pickup Location</label>
+            <select id="reqPickup"></select>
+          </div>
+          <div>
+            <label>Drop Location</label>
+            <select id="reqDrop"></select>
+          </div>
+        </div>
+
+        <label>Your Phone Number</label>
+        <input type="text" id="reqPhone" placeholder="Enter your contact number">
+
+        <label>Additional Note (Optional)</label>
+        <input type="text" id="reqNote" placeholder="e.g. Room 204, Need it soon">
+
+        <button class="mainbtn full" onclick="createNewRequest()">Post Request Card</button>
+      </div>
+
+      <!-- Div 2: Posted Requests (Full Width Below) -->
+      <div class="panel anim2">
+        <h3>Your Posted Requests</h3>
+        <p class="muted">Requests you have posted and their current status:</p>
+        <div id="myPostedList" class="reqgrid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footerwrap">
+      <span>Campus Quick Delivery &copy; 2026</span>
+      <span>Peer-to-Peer Campus Helper Portal</span>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/requests.js"></script>
+</body>
+</html>
