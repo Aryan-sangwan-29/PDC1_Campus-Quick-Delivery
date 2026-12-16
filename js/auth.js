@@ -112,5 +112,8 @@ function logoutUser() {
     window.location.href = "index.html";
   }
 }
+if (!isPagesFolder) {
+  fetch("/api/ping").catch(function () {});
+}
 
 checkLogin();

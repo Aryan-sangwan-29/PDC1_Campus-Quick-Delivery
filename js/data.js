@@ -24,7 +24,7 @@ function setCurrentUser(user) {
 
 function getCachedRequests() {
   try {
-    let raw = sessionStorage.getItem("cqd_req_cache");
+    let raw = localStorage.getItem("cqd_req_cache");
     if (!raw) return null;
     let parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : null;
@@ -35,7 +35,7 @@ function getCachedRequests() {
 
 function setCachedRequests(list) {
   try {
-    sessionStorage.setItem("cqd_req_cache", JSON.stringify(list));
+    localStorage.setItem("cqd_req_cache", JSON.stringify(list));
   } catch (e) {}
 }
 

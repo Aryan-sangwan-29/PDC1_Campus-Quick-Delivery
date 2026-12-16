@@ -17,9 +17,10 @@ if (dbUrl) {
   pool = new Pool({
     connectionString: dbUrl,
     ssl: isLocal ? false : { rejectUnauthorized: false },
-    max: 5,
+    max: 2,
+    keepAlive: true,
     idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 5000
+    connectionTimeoutMillis: 4000
   });
 }
 
@@ -45,6 +46,17 @@ app.get("/index.html", function (req, res) {
   res.sendFile(path.join(ROOT_DIR, "index.html"));
 });
 
+// Warm-up endpoint taaki login click se pehle DB ready rahe
+app.get("/api/ping", async function (req, res) {
+  if (!pool) return res.status(500).json({ ok: false });
+  try {
+    await pool.query("SELECT 1");
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false });
+  }
+});
+
 function formatRequest(row) {
   return {
     id: Number(row.id),
@@ -62,7 +74,6 @@ function formatRequest(row) {
   };
 }
 
-// Student Signup
 app.post("/api/signup", async function (req, res) {
   if (!checkDb(res)) return;
   try {
@@ -84,7 +95,6 @@ app.post("/api/signup", async function (req, res) {
   }
 });
 
-// Student Login
 app.post("/api/login", async function (req, res) {
   if (!checkDb(res)) return;
   try {
@@ -102,7 +112,6 @@ app.post("/api/login", async function (req, res) {
   }
 });
 
-// Get All Requests
 app.get("/api/requests", async function (req, res) {
   if (!pool) return res.status(500).json([]);
   try {
@@ -113,7 +122,6 @@ app.get("/api/requests", async function (req, res) {
   }
 });
 
-// Create New Request
 app.post("/api/requests", async function (req, res) {
   if (!checkDb(res)) return;
   try {
@@ -140,7 +148,6 @@ app.post("/api/requests", async function (req, res) {
   }
 });
 
-// Accept Request
 app.post("/api/requests/accept", async function (req, res) {
   if (!checkDb(res)) return;
   try {
@@ -160,7 +167,6 @@ app.post("/api/requests/accept", async function (req, res) {
   }
 });
 
-// Mark Delivered
 app.post("/api/requests/deliver", async function (req, res) {
   if (!checkDb(res)) return;
   try {
