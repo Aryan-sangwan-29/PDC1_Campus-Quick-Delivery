@@ -23,58 +23,15 @@ if (dbUrl) {
   });
 }
 
-let initPromise = null;
-function ensureTablesOnce() {
-  if (!pool) return Promise.resolve();
-  if (!initPromise) {
-    initPromise = (async function () {
-      await pool.query(`
-        CREATE TABLE IF NOT EXISTS users (
-          id SERIAL PRIMARY KEY,
-          name VARCHAR(100) NOT NULL,
-          phone VARCHAR(20) NOT NULL,
-          email VARCHAR(150) UNIQUE NOT NULL,
-          password VARCHAR(150) NOT NULL
-        );
-      `);
-      await pool.query(`
-        CREATE TABLE IF NOT EXISTS requests (
-          id BIGINT PRIMARY KEY,
-          item VARCHAR(200) NOT NULL,
-          pickup VARCHAR(100) NOT NULL,
-          drop_location VARCHAR(100) NOT NULL,
-          note TEXT DEFAULT '',
-          requester_name VARCHAR(100) NOT NULL,
-          requester_email VARCHAR(150) NOT NULL,
-          requester_phone VARCHAR(20) NOT NULL,
-          status VARCHAR(30) DEFAULT 'Open',
-          runner_name VARCHAR(100) DEFAULT '',
-          runner_email VARCHAR(150) DEFAULT '',
-          runner_phone VARCHAR(20) DEFAULT ''
-        );
-      `);
-    })().catch(function (err) {
-      initPromise = null;
-      throw err;
-    });
-  }
-  return initPromise;
-}
-
 function checkDb(res) {
   if (!pool) {
-    res.status(500).json({
-      ok: false,
-      message: "DATABASE_URL missing hai! Vercel Environment Variables check karo."
-    });
+    res.status(500).json({ ok: false, message: "DATABASE_URL missing!" });
     return false;
   }
   return true;
 }
 
 app.use(express.json());
-
-// Static files for local run
 app.use("/css", express.static(path.join(ROOT_DIR, "css")));
 app.use("/js", express.static(path.join(ROOT_DIR, "js")));
 app.use("/pages", express.static(path.join(ROOT_DIR, "pages")));
@@ -105,10 +62,10 @@ function formatRequest(row) {
   };
 }
 
+// Student Signup
 app.post("/api/signup", async function (req, res) {
   if (!checkDb(res)) return;
   try {
-    await ensureTablesOnce();
     let { name, phone, email, password } = req.body;
     if (!name || !phone || !email || !password) {
       return res.status(400).json({ ok: false, message: "All fields are required." });
@@ -127,10 +84,10 @@ app.post("/api/signup", async function (req, res) {
   }
 });
 
+// Student Login
 app.post("/api/login", async function (req, res) {
   if (!checkDb(res)) return;
   try {
-    await ensureTablesOnce();
     let { email, password } = req.body;
     let result = await pool.query(
       "SELECT name, phone, email FROM users WHERE email = $1 AND password = $2",
@@ -145,21 +102,21 @@ app.post("/api/login", async function (req, res) {
   }
 });
 
+// Get All Requests
 app.get("/api/requests", async function (req, res) {
   if (!pool) return res.status(500).json([]);
   try {
-    await ensureTablesOnce();
     let result = await pool.query("SELECT * FROM requests ORDER BY id DESC");
     res.json(result.rows.map(formatRequest));
   } catch (err) {
-    res.status(500).json({ ok: false, message: err.message });
+    res.status(500).json([]);
   }
 });
 
+// Create New Request
 app.post("/api/requests", async function (req, res) {
   if (!checkDb(res)) return;
   try {
-    await ensureTablesOnce();
     let id = Date.now();
     let result = await pool.query(
       `INSERT INTO requests 
@@ -183,10 +140,10 @@ app.post("/api/requests", async function (req, res) {
   }
 });
 
+// Accept Request
 app.post("/api/requests/accept", async function (req, res) {
   if (!checkDb(res)) return;
   try {
-    await ensureTablesOnce();
     let result = await pool.query(
       `UPDATE requests 
        SET status = 'Accepted', runner_name = $1, runner_email = $2, runner_phone = $3 
@@ -203,10 +160,10 @@ app.post("/api/requests/accept", async function (req, res) {
   }
 });
 
+// Mark Delivered
 app.post("/api/requests/deliver", async function (req, res) {
   if (!checkDb(res)) return;
   try {
-    await ensureTablesOnce();
     await pool.query("UPDATE requests SET status = 'Delivered' WHERE id = $1", [req.body.id]);
     res.json({ ok: true });
   } catch (err) {
