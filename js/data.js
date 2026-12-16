@@ -22,24 +22,21 @@ function setCurrentUser(user) {
   localStorage.setItem("cqd_current_user", JSON.stringify(user));
 }
 
-function getLocalUsers() {
-  let raw = localStorage.getItem("cqd_users");
-  if (!raw) return [];
-  return JSON.parse(raw);
+function getCachedRequests() {
+  try {
+    let raw = sessionStorage.getItem("cqd_req_cache");
+    if (!raw) return null;
+    let parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch (e) {
+    return null;
+  }
 }
 
-function saveLocalUsers(users) {
-  localStorage.setItem("cqd_users", JSON.stringify(users));
-}
-
-function getLocalRequests() {
-  let raw = localStorage.getItem("cqd_requests");
-  if (!raw) return [];
-  return JSON.parse(raw);
-}
-
-function saveLocalRequests(list) {
-  localStorage.setItem("cqd_requests", JSON.stringify(list));
+function setCachedRequests(list) {
+  try {
+    sessionStorage.setItem("cqd_req_cache", JSON.stringify(list));
+  } catch (e) {}
 }
 
 async function apiSignup(payload) {
@@ -49,27 +46,10 @@ async function apiSignup(payload) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    if (res.status != 404 && res.status != 405) {
-      return await res.json();
-    }
-  } catch (e) {}
-
-  let users = getLocalUsers();
-  for (let i = 0; i < users.length; i++) {
-    if (users[i].email == payload.email) {
-      return { ok: false, message: "This email is already registered. Please login!" };
-    }
+    return await res.json();
+  } catch (e) {
+    return { ok: false, message: "Network error. Please try again." };
   }
-
-  let newUser = {
-    name: payload.name,
-    phone: payload.phone,
-    email: payload.email,
-    password: payload.password
-  };
-  users.push(newUser);
-  saveLocalUsers(users);
-  return { ok: true, user: { name: newUser.name, phone: newUser.phone, email: newUser.email } };
 }
 
 async function apiLogin(payload) {
@@ -79,30 +59,25 @@ async function apiLogin(payload) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    if (res.status != 404 && res.status != 405) {
-      return await res.json();
-    }
-  } catch (e) {}
-
-  let users = getLocalUsers();
-  for (let i = 0; i < users.length; i++) {
-    if (users[i].email == payload.email && users[i].password == payload.password) {
-      let u = users[i];
-      return { ok: true, user: { name: u.name, phone: u.phone, email: u.email } };
-    }
+    return await res.json();
+  } catch (e) {
+    return { ok: false, message: "Network error. Please try again." };
   }
-  return { ok: false, message: "Invalid Email or Password!" };
 }
 
 async function fetchRequests() {
   try {
     let res = await fetch("/api/requests");
-    if (res.status != 404 && res.status != 405) {
-      return await res.json();
+    if (res.ok) {
+      let data = await res.json();
+      if (Array.isArray(data)) {
+        setCachedRequests(data);
+        return data;
+      }
     }
   } catch (e) {}
 
-  return getLocalRequests();
+  return getCachedRequests() || [];
 }
 
 async function apiCreateRequest(payload) {
@@ -112,29 +87,16 @@ async function apiCreateRequest(payload) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    if (res.status != 404 && res.status != 405) {
-      return await res.json();
+    let data = await res.json();
+    if (data.ok && data.request) {
+      let cached = getCachedRequests() || [];
+      cached.unshift(data.request);
+      setCachedRequests(cached);
     }
-  } catch (e) {}
-
-  let requests = getLocalRequests();
-  let newRequest = {
-    id: Date.now(),
-    item: payload.item,
-    pickup: payload.pickup,
-    drop: payload.drop,
-    note: payload.note || "",
-    requesterName: payload.requesterName,
-    requesterEmail: payload.requesterEmail,
-    requesterPhone: payload.requesterPhone,
-    status: "Open",
-    runnerName: "",
-    runnerEmail: "",
-    runnerPhone: ""
-  };
-  requests.unshift(newRequest);
-  saveLocalRequests(requests);
-  return { ok: true, request: newRequest };
+    return data;
+  } catch (e) {
+    return { ok: false, message: "Network error while posting request." };
+  }
 }
 
 async function apiAcceptRequest(payload) {
@@ -144,26 +106,25 @@ async function apiAcceptRequest(payload) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    if (res.status != 404 && res.status != 405) {
-      return await res.json();
-    }
-  } catch (e) {}
-
-  let requests = getLocalRequests();
-  for (let i = 0; i < requests.length; i++) {
-    if (requests[i].id == payload.id) {
-      if (requests[i].status != "Open") {
-        return { ok: false, message: "This request was already accepted!" };
+    let data = await res.json();
+    if (data.ok) {
+      let cached = getCachedRequests();
+      if (cached) {
+        for (let i = 0; i < cached.length; i++) {
+          if (cached[i].id == payload.id) {
+            cached[i].status = "Accepted";
+            cached[i].runnerName = payload.runnerName;
+            cached[i].runnerEmail = payload.runnerEmail;
+            cached[i].runnerPhone = payload.runnerPhone;
+          }
+        }
+        setCachedRequests(cached);
       }
-      requests[i].status = "Accepted";
-      requests[i].runnerName = payload.runnerName;
-      requests[i].runnerEmail = payload.runnerEmail;
-      requests[i].runnerPhone = payload.runnerPhone;
-      saveLocalRequests(requests);
-      return { ok: true };
     }
+    return data;
+  } catch (e) {
+    return { ok: false, message: "Network error while accepting request." };
   }
-  return { ok: false, message: "Request not found." };
 }
 
 async function apiDeliverRequest(reqId) {
@@ -173,18 +134,20 @@ async function apiDeliverRequest(reqId) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: reqId })
     });
-    if (res.status != 404 && res.status != 405) {
-      return await res.json();
+    let data = await res.json();
+    if (data.ok) {
+      let cached = getCachedRequests();
+      if (cached) {
+        for (let i = 0; i < cached.length; i++) {
+          if (cached[i].id == reqId) {
+            cached[i].status = "Delivered";
+          }
+        }
+        setCachedRequests(cached);
+      }
     }
-  } catch (e) {}
-
-  let requests = getLocalRequests();
-  for (let i = 0; i < requests.length; i++) {
-    if (requests[i].id == reqId) {
-      requests[i].status = "Delivered";
-      saveLocalRequests(requests);
-      return { ok: true };
-    }
+    return data;
+  } catch (e) {
+    return { ok: false, message: "Network error while updating delivery status." };
   }
-  return { ok: false, message: "Request not found." };
 }
