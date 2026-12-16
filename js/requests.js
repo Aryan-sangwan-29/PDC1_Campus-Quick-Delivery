@@ -25,7 +25,7 @@ function initCreateRequestPage() {
   renderMyPostedRequests();
 }
 
-function createNewRequest() {
+async function createNewRequest() {
   let user = getCurrentUser();
   let item = document.getElementById("reqItem").value.trim();
   let pickup = document.getElementById("reqPickup").value;
@@ -43,37 +43,30 @@ function createNewRequest() {
     return;
   }
 
-  let requests = getRequests();
-  requests.unshift({
-    id: Date.now(),
+  let data = await apiCreateRequest({
     item: item,
     pickup: pickup,
     drop: drop,
     note: note,
     requesterName: user.name,
     requesterEmail: user.email,
-    requesterPhone: phone,
-    status: "Open",
-    runnerName: "",
-    runnerEmail: "",
-    runnerPhone: ""
+    requesterPhone: phone
   });
 
-  saveRequests(requests);
-
-  document.getElementById("reqItem").value = "";
-  document.getElementById("reqNote").value = "";
-
-  alert("Request card posted! It is now visible on the Take Request page.");
-  renderMyPostedRequests();
+  if (data.ok) {
+    document.getElementById("reqItem").value = "";
+    document.getElementById("reqNote").value = "";
+    alert("Request card posted! It is now live on the Take Request board.");
+    renderMyPostedRequests();
+  }
 }
 
-function renderMyPostedRequests() {
+async function renderMyPostedRequests() {
   let box = document.getElementById("myPostedList");
   if (!box) return;
 
   let user = getCurrentUser();
-  let requests = getRequests();
+  let requests = await fetchRequests();
   box.innerHTML = "";
   let count = 0;
 
@@ -106,13 +99,13 @@ function initTakeRequestPage() {
   renderAllRequests();
 }
 
-function renderAllRequests() {
+async function renderAllRequests() {
   let grid = document.getElementById("openCardsGrid");
   if (!grid) return;
 
   let filter = document.getElementById("locationFilter").value;
   let search = document.getElementById("searchInput").value.toLowerCase().trim();
-  let requests = getRequests();
+  let requests = await fetchRequests();
   grid.innerHTML = "";
   let shown = 0;
 
@@ -152,9 +145,9 @@ function renderAllRequests() {
   }
 }
 
-function openAcceptModal(reqId) {
+async function openAcceptModal(reqId) {
   let user = getCurrentUser();
-  let requests = getRequests();
+  let requests = await fetchRequests();
 
   for (let i = 0; i < requests.length; i++) {
     if (requests[i].id == reqId) {
@@ -173,7 +166,7 @@ function closeAcceptModal() {
   document.getElementById("acceptModal").style.display = "none";
 }
 
-function confirmAcceptRequest() {
+async function confirmAcceptRequest() {
   let rName = document.getElementById("runnerNameInput").value.trim();
   let rPhone = document.getElementById("runnerPhoneInput").value.trim();
 
@@ -183,19 +176,21 @@ function confirmAcceptRequest() {
   }
 
   let user = getCurrentUser();
-  let requests = getRequests();
+  let data = await apiAcceptRequest({
+    id: selectedRequestId,
+    runnerName: rName,
+    runnerEmail: user.email,
+    runnerPhone: rPhone
+  });
 
-  for (let i = 0; i < requests.length; i++) {
-    if (requests[i].id == selectedRequestId) {
-      requests[i].status = "Accepted";
-      requests[i].runnerName = rName;
-      requests[i].runnerEmail = user.email;
-      requests[i].runnerPhone = rPhone;
-    }
+  closeAcceptModal();
+
+  if (!data.ok) {
+    alert(data.message);
+    renderAllRequests();
+    return;
   }
 
-  saveRequests(requests);
-  closeAcceptModal();
   alert("Request accepted! Track it on the Accepted tab.");
   renderAllRequests();
 }

@@ -31,7 +31,7 @@ function switchAuth(tab) {
   }
 }
 
-function signupUser() {
+async function signupUser() {
   let name = document.getElementById("regName").value.trim();
   let phone = document.getElementById("regPhone").value.trim();
   let email = document.getElementById("regEmail").value.trim();
@@ -42,29 +42,23 @@ function signupUser() {
     return;
   }
 
-  let users = getUsers();
-  for (let i = 0; i < users.length; i++) {
-    if (users[i].email == email) {
-      alert("This email is already registered. Please login!");
-      return;
-    }
-  }
-
-  let newUser = {
+  let data = await apiSignup({
     name: name,
     phone: phone,
     email: email,
     password: password
-  };
+  });
 
-  users.push(newUser);
-  saveUsers(users);
-  setCurrentUser(newUser);
+  if (!data.ok) {
+    alert(data.message);
+    return;
+  }
 
+  setCurrentUser(data.user);
   window.location.href = "pages/home.html";
 }
 
-function loginUser() {
+async function loginUser() {
   let email = document.getElementById("loginEmail").value.trim();
   let password = document.getElementById("loginPass").value.trim();
 
@@ -73,16 +67,18 @@ function loginUser() {
     return;
   }
 
-  let users = getUsers();
-  for (let i = 0; i < users.length; i++) {
-    if (users[i].email == email && users[i].password == password) {
-      setCurrentUser(users[i]);
-      window.location.href = "pages/home.html";
-      return;
-    }
+  let data = await apiLogin({
+    email: email,
+    password: password
+  });
+
+  if (!data.ok) {
+    alert(data.message);
+    return;
   }
 
-  alert("Invalid Email or Password! Create an account from the Signup tab first.");
+  setCurrentUser(data.user);
+  window.location.href = "pages/home.html";
 }
 
 function logoutUser() {

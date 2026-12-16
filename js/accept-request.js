@@ -1,8 +1,8 @@
-function renderAcceptedPage() {
+async function renderAcceptedPage() {
   let user = getCurrentUser();
   if (!user) return;
 
-  let requests = getRequests();
+  let requests = await fetchRequests();
   let myAcceptedBox = document.getElementById("myAcceptedList");
   let myReqBox = document.getElementById("myRequestsAcceptedList");
 
@@ -59,16 +59,12 @@ function renderAcceptedPage() {
   }
 }
 
-function markDelivered(reqId) {
-  let requests = getRequests();
-  for (let i = 0; i < requests.length; i++) {
-    if (requests[i].id == reqId) {
-      requests[i].status = "Delivered";
-    }
+async function markDelivered(reqId) {
+  let data = await apiDeliverRequest(reqId);
+  if (data.ok) {
+    alert("Delivery marked as completed!");
+    renderAcceptedPage();
   }
-  saveRequests(requests);
-  alert("Delivery marked as completed!");
-  renderAcceptedPage();
 }
 
 renderAcceptedPage();
