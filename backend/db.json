@@ -1,4 +1,11 @@
 {
-  "users": [],
+  "users": [
+    {
+      "name": "aryansangwan",
+      "phone": "9306891751",
+      "email": "aryansangwan2909@gmail.com",
+      "password": "123456"
+    }
+  ],
   "requests": []
 }

@@ -1,0 +1,26 @@
+{
+  "name": "campus-quick-delivery",
+  "version": "1.0.0",
+  "description": "A peer-to-peer delivery web application built for college students to request and deliver everyday items across campus spots and hostels.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aryan-sangwan-29/PDC_1_Campus-Quick-Delivery.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Aryan-sangwan-29/PDC_1_Campus-Quick-Delivery/issues"
+  },
+  "homepage": "https://github.com/Aryan-sangwan-29/PDC_1_Campus-Quick-Delivery#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
