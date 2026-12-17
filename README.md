@@ -6,7 +6,7 @@ A peer-to-peer delivery web application built for college students to request an
 
 ## Live Demo
 
-- **Deployed App (Vercel):** pdc-1-campus-quick-delivery.vercel.app
+**Live Demo:** https://pdc2bank-management.vercel.app/
 
 ---
 
